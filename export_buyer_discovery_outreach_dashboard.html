@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExportFlow AI — Buyer Discovery & Outreach Dashboard</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e32',
+                            900: '#0f172a',
+                        },
+                        indigo: {
+                            550: '#4f46e5',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar for smooth SaaS feel */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-800">
+
+    <!-- Toast Notification Container (Replaces alert()) -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- Top Navigation Header -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 md:h-16 gap-3">
+                <!-- Brand Logo -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-indigo-800 flex items-center justify-center text-white shadow-md shadow-indigo-200">
+                            <i data-lucide="globe-2" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-slate-900 tracking-tight text-lg">ExportFlow<span class="text-indigo-600">AI</span></span>
+                                <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">B2B Edition</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 hidden sm:block">Global Buyer Discovery, AI Qualification & Outreach</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation Quick-Jump / Tabs -->
+                <nav class="flex items-center gap-1 overflow-x-auto pb-1 md:pb-0 no-scrollbar" aria-label="Dashboard Sections">
+                    <button onclick="scrollToSection('section-kpis')" class="nav-pill active flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 transition whitespace-nowrap">
+                        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                        <span>Overview & KPIs</span>
+                    </button>
+                    <button onclick="scrollToSection('section-discovery')" class="nav-pill flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition whitespace-nowrap">
+                        <i data-lucide="radar" class="w-4 h-4"></i>
+                        <span>Buyer Discovery</span>
+                    </button>
+                    <button onclick="scrollToSection('section-database')" class="nav-pill flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition whitespace-nowrap">
+                        <i data-lucide="database" class="w-4 h-4"></i>
+                        <span>Lead Database & AI</span>
+                    </button>
+                    <button onclick="scrollToSection('section-outreach')" class="nav-pill flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition whitespace-nowrap">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                        <span>Outreach Sender</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
+
+        <!-- Video Context Banner / Tutorial Summary Toggle -->
+        <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-2xl p-5 text-white shadow-lg border border-indigo-900/50">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <div class="flex items-center gap-2 text-indigo-300 text-xs font-semibold uppercase tracking-wider">
+                        <i data-lucide="play-circle" class="w-4 h-4"></i>
+                        <span>Workflow Blueprint: API Export & Manual Buyer Hunting Tricks</span>
+                    </div>
+                    <h1 class="text-lg sm:text-xl font-bold text-white">International B2B Buyer Acquisition Pipeline</h1>
+                    <p class="text-xs sm:text-sm text-slate-300 max-w-3xl">
+                        Extract hyper-targeted importers, showrooms, and wholesalers using state/city drill-downs via APIs or manual LinkedIn/Google Maps scraping, filter out personal/invalid emails with AI, and dispatch catalog presentations safely.
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                    <button onclick="toggleSummaryDrawer()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-medium border border-white/15 transition flex items-center gap-2">
+                        <i data-lucide="book-open" class="w-4 h-4 text-indigo-300"></i>
+                        <span id="summaryToggleText">View Video Summary & Tricks</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Collapsible Video Summary & Key Takeaways Panel -->
+            <div id="videoSummaryDrawer" class="hidden mt-5 pt-5 border-t border-white/15 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm fade-in">
+                <div class="bg-white/5 rounded-xl p-4 border border-white/10">
+                    <div class="font-semibold text-indigo-300 mb-1.5 flex items-center gap-1.5">
+                        <i data-lucide="cpu" class="w-4 h-4"></i> 1. API Scraping + Geo Drill-Down
+                    </div>
+                    <p class="text-slate-300 leading-relaxed">
+                        Instead of broad country searches that hit API limits, drill down by <strong>Country → State → City</strong> (e.g., USA → Texas → Houston) across Google Maps, ImportYeti, and Trade Directories to uncover niche showrooms & wholesalers.
+                    </p>
+                </div>
+                <div class="bg-white/5 rounded-xl p-4 border border-white/10">
+                    <div class="font-semibold text-emerald-300 mb-1.5 flex items-center gap-1.5">
+                        <i data-lucide="filter" class="w-4 h-4"></i> 2. AI B2B Classification & Hygiene
+                    </div>
+                    <p class="text-slate-300 leading-relaxed">
+                        Non-IT exporters can also collect leads manually via LinkedIn/Maps and upload CSVs. AI classifies leads into <strong>B2B Importers/Showrooms</strong> vs. B2C retail/personal emails, stripping duplicates & bouncing addresses.
+                    </p>
+                </div>
+                <div class="bg-white/5 rounded-xl p-4 border border-white/10">
+                    <div class="font-semibold text-amber-300 mb-1.5 flex items-center gap-1.5">
+                        <i data-lucide="file-check-2" class="w-4 h-4"></i> 3. Presentation-First Safe Outreach
+                    </div>
+                    <p class="text-slate-300 leading-relaxed">
+                        Attach a crisp, visual <strong>Product Presentation PDF</strong> (highlighting origin craftsmanship, MOQ, and landed pricing) and send in throttled batches to avoid spam filters and maximize buyer replies.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 1: KPI SUMMARY CARDS -->
+        <section id="section-kpis" class="scroll-mt-24">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- KPI 1: Total Leads Discovered -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Leads Discovered</span>
+                        <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                            <i data-lucide="users" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3 flex items-baseline gap-2">
+                        <span id="kpiTotalLeads" class="text-3xl font-bold text-slate-900">0</span>
+                        <span class="text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">+API & Manual</span>
+                    </div>
+                    <p class="mt-1 text-xs text-slate-500">Raw prospects extracted across sources</p>
+                </div>
+
+                <!-- KPI 2: Validated B2B Emails -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Validated B2B Emails</span>
+                        <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                            <i data-lucide="badge-check" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3 flex items-baseline gap-2">
+                        <span id="kpiValidB2B" class="text-3xl font-bold text-slate-900">0</span>
+                        <span id="kpiValidRate" class="text-xs font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">0% Ready</span>
+                    </div>
+                    <p class="mt-1 text-xs text-slate-500">Verified corporate domains & B2B buyers</p>
+                </div>
+
+                <!-- KPI 3: Duplicate / Invalid Filtered -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Duplicate / Invalid Filtered</span>
+                        <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                            <i data-lucide="shield-alert" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3 flex items-baseline gap-2">
+                        <span id="kpiFilteredCount" class="text-3xl font-bold text-slate-900">0</span>
+                        <span class="text-xs font-medium text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">Spam Shield</span>
+                    </div>
+                    <p class="mt-1 text-xs text-slate-500">Duplicates, B2C & invalid syntax caught</p>
+                </div>
+
+                <!-- KPI 4: Outreach Sent -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Outreach Sent</span>
+                        <div class="w-9 h-9 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center">
+                            <i data-lucide="mail-check" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3 flex items-baseline gap-2">
+                        <span id="kpiOutreachSent" class="text-3xl font-bold text-slate-900">0</span>
+                        <span class="text-xs font-medium text-violet-700 bg-violet-50 px-2 py-0.5 rounded-full">With Catalog</span>
+                    </div>
+                    <p class="mt-1 text-xs text-slate-500">Dispatched via throttled B2B sequence</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: BUYER DISCOVERY MODULE (API & MANUAL INPUT) -->
+        <section id="section-discovery" class="scroll-mt-24 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+                        <h2 class="text-base sm:text-lg font-bold text-slate-900">Buyer Discovery Engine (API & Manual Extraction)</h2>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Drill down by Country → State → City to bypass broad search caps and pull targeted importers & showrooms.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="openManualModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold transition flex items-center gap-2 border border-slate-200">
+                        <i data-lucide="file-plus-2" class="w-4 h-4 text-indigo-600"></i>
+                        <span>Manual Entry / CSV Upload</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-5 sm:p-6 bg-slate-50/50">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                    <!-- Target Country -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Target Country</label>
+                        <select id="filterCountry" onchange="handleCountryChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                            <option value="USA">United States (USA)</option>
+                            <option value="UK">United Kingdom (UK)</option>
+                            <option value="Germany">Germany (DE)</option>
+                            <option value="UAE">United Arab Emirates (UAE)</option>
+                        </select>
+                    </div>
+
+                    <!-- State / Region -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">State / Region</label>
+                        <select id="filterState" onchange="handleStateChange()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+
+                    <!-- City Drill-Down -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">City Drill-Down</label>
+                        <select id="filterCity" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+
+                    <!-- Product Category -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Product Niche</label>
+                        <select id="filterProduct" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                            <option value="Singing Bowls & Sound Healing">Singing Bowls & Sound Healing</option>
+                            <option value="Handcrafted Home Decor">Handcrafted Home Decor</option>
+                            <option value="Brass & Mosaic Lamps">Brass & Mosaic Lamps</option>
+                            <option value="Organic Textiles & Rugs">Organic Textiles & Rugs</option>
+                        </select>
+                    </div>
+
+                    <!-- Source Platform -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Discovery Source</label>
+                        <select id="filterSource" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                            <option value="Google Maps API">Google Maps / Places API</option>
+                            <option value="ImportYeti Customs">ImportYeti (Bill of Lading)</option>
+                            <option value="LinkedIn Sales Nav">LinkedIn B2B Scraper</option>
+                            <option value="Trade Directories">Global Trade Directories</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Action Bar -->
+                <div class="mt-5 pt-4 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-2 text-xs text-slate-600">
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-medium">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Pro Trick Active:
+                        </span>
+                        <span>Auto-deduplication & corporate domain check runs automatically on every API fetch.</span>
+                    </div>
+
+                    <button id="btnRunApi" onclick="runApiDiscovery()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-sm font-semibold shadow-sm shadow-indigo-200 transition flex items-center justify-center gap-2">
+                        <i data-lucide="search-check" class="w-4 h-4"></i>
+                        <span>Run API Discovery</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: DATA QUALITY, VALIDATION & AI CLASSIFICATION TABLE -->
+        <section id="section-database" class="scroll-mt-24 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                        <h2 class="text-base sm:text-lg font-bold text-slate-900">Lead Database, Email Hygiene & AI Buyer Classification</h2>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">AI separates true B2B Importers/Showrooms from individual B2C retail accounts and flags invalid/duplicate records.</p>
+                </div>
+
+                <!-- Table Toolbar Controls -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <!-- Search -->
+                    <div class="relative flex-1 sm:flex-initial min-w-[200px]">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input id="tableSearchInput" oninput="renderLeadsTable()" type="text" placeholder="Search company, city, email..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                    </div>
+
+                    <!-- Filter Valid B2B Only Toggle -->
+                    <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer text-xs sm:text-sm font-medium text-slate-700 select-none">
+                        <input id="filterValidB2BOnly" onchange="renderLeadsTable()" type="checkbox" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 w-4 h-4">
+                        <span>Validated B2B Only</span>
+                    </label>
+
+                    <!-- Clean Duplicates / Invalid Button -->
+                    <button onclick="cleanInvalidAndDuplicates()" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                        <i data-lucide="sparkles" class="w-4 h-4 text-amber-600"></i>
+                        <span>Remove Duplicates / Clean Invalid</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Responsive Table Wrapper -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50/90 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                            <th class="py-3.5 pl-5 pr-2 w-10">
+                                <input id="selectAllCheckbox" onchange="toggleSelectAll(this)" type="checkbox" title="Select all visible leads" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 w-4 h-4 cursor-pointer">
+                            </th>
+                            <th class="py-3.5 px-3">Company & Location</th>
+                            <th class="py-3.5 px-3">Contact & Role</th>
+                            <th class="py-3.5 px-3">Email & Validation</th>
+                            <th class="py-3.5 px-3">Phone</th>
+                            <th class="py-3.5 px-3">AI Buyer Classification</th>
+                            <th class="py-3.5 px-3">Source</th>
+                            <th class="py-3.5 pl-3 pr-5 text-right">Outreach Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leadsTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                        <!-- Rendered dynamically via JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Table Footer Info -->
+            <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500">
+                <div id="tableSummaryText">Showing 0 leads</div>
+                <div class="flex items-center gap-4">
+                    <span class="font-medium text-indigo-700" id="selectedCountBadge">0 leads selected for outreach</span>
+                    <button onclick="selectAllValidB2B()" class="text-indigo-600 hover:text-indigo-800 font-semibold underline underline-offset-2">
+                        Quick-Select All Validated B2B
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: AUTOMATED EMAIL OUTREACH & PRESENTATION MODULE -->
+        <section id="section-outreach" class="scroll-mt-24 grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Left 2 Columns: Outreach Composer -->
+            <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col">
+                <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-violet-600"></span>
+                            <h2 class="text-base sm:text-lg font-bold text-slate-900">Automated B2B Outreach & Presentation Sender</h2>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Send personalized export introductions with your visual product presentation attached.</p>
+                    </div>
+
+                    <!-- Anti-Spam Rate-Limit Indicator -->
+                    <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium shrink-0">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span>Safe Rate Limit: <strong>18 / 50</strong> emails/hr</span>
+                    </div>
+                </div>
+
+                <div class="p-5 sm:p-6 space-y-4 flex-1">
+                    <!-- Recipient Selection Summary & Template Selector -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Selected Target Recipients</label>
+                            <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-indigo-50/70 border border-indigo-100 text-sm">
+                                <span class="text-slate-700 font-medium">Checked Leads in Table:</span>
+                                <span id="composerSelectedCount" class="font-bold text-indigo-700 bg-white px-2.5 py-0.5 rounded-lg border border-indigo-200">0 Buyers</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1.5">B2B Pitch Template</label>
+                            <select id="emailTemplateSelect" onchange="applyEmailTemplate()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                                <option value="singing_bowls">Handcrafted Singing Bowls & Wellness Wholesale</option>
+                                <option value="home_decor">Artisan Home Decor & Brass Lighting Showroom Pitch</option>
+                                <option value="import_yeti">Container / LCL Direct Factory Supply (ImportYeti Match)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Email Subject -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Subject Line (Supports Dynamic Tags: <code class="text-indigo-600 bg-indigo-50 px-1 rounded">{{Company}}</code>, <code class="text-indigo-600 bg-indigo-50 px-1 rounded">{{City}}</code>)</label>
+                        <input id="emailSubjectInput" type="text" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                    </div>
+
+                    <!-- Email Body -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Cold Outreach Message Body</label>
+                        <textarea id="emailBodyInput" rows="7" class="w-full rounded-xl border border-slate-300 p-3.5 text-xs sm:text-sm text-slate-800 leading-relaxed focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"></textarea>
+                    </div>
+
+                    <!-- Presentation Attachment Toggle (Emphasized in Video) -->
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center shrink-0">
+                                <i data-lucide="file-text" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs sm:text-sm font-bold text-slate-900">Product_Presentation_Catalog.pdf</span>
+                                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">4.2 MB • Export Deck</span>
+                                </div>
+                                <p class="text-xs text-slate-500">Includes FOB/CIF pricing tiers, MOQ details, certifications & factory photos.</p>
+                            </div>
+                        </div>
+
+                        <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                            <input id="attachCatalogToggle" type="checkbox" checked class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-indigo-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                            <span class="ml-2.5 text-xs font-semibold text-slate-700">Attach PDF</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Send Campaign Footer -->
+                <div class="px-5 py-4 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="text-xs text-slate-500 flex items-center gap-1.5">
+                        <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+                        <span>Smart throttling adds 45s randomized delay between sends.</span>
+                    </div>
+                    <button id="btnSendCampaign" onclick="sendOutreachCampaign()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-sm font-semibold shadow-sm shadow-indigo-200 transition flex items-center justify-center gap-2">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                        <span>Send Outreach Campaign</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right Column: Outreach Activity & Logs -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col">
+                <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">Outreach Activity Log</h3>
+                        <p class="text-xs text-slate-500">Live dispatch & delivery tracking</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold" id="logCountBadge">2 Logs</span>
+                </div>
+
+                <div id="outreachHistoryList" class="p-4 space-y-3 overflow-y-auto max-h-[480px] flex-1">
+                    <!-- Populated dynamically via JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MANUAL ENTRY / CSV UPLOAD MODAL -->
+    <div id="manualEntryModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden fade-in">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">Manual Lead Entry / Bulk CSV Import</h3>
+                        <p class="text-xs text-slate-500">For non-IT manual hunting via LinkedIn, Google Maps & Trade Shows</p>
+                    </div>
+                </div>
+                <button onclick="closeManualModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Modal Tabs -->
+            <div class="px-6 pt-3 border-b border-slate-100 flex gap-4 text-xs sm:text-sm font-semibold">
+                <button id="tabManualSingle" onclick="switchModalTab('single')" class="pb-2.5 border-b-2 border-indigo-600 text-indigo-600">Single Buyer Entry</button>
+                <button id="tabManualCsv" onclick="switchModalTab('csv')" class="pb-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800">Paste / Upload CSV</button>
+            </div>
+
+            <!-- Single Buyer Form -->
+            <form id="singleLeadForm" onsubmit="handleManualLeadSubmit(event)" class="p-6 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Company / Showroom Name *</label>
+                        <input id="manCompany" required type="text" placeholder="e.g., Sacred Sound Gallery" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">City & Country *</label>
+                        <input id="manLocation" required type="text" placeholder="e.g., Austin, TX, USA" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Contact Person & Role</label>
+                        <input id="manContact" type="text" placeholder="e.g., Sarah Jenkins (Buyer)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Business Email *</label>
+                        <input id="manEmail" required type="email" placeholder="purchasing@sacredsound.com" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Phone Number</label>
+                        <input id="manPhone" type="text" placeholder="+1 (512) 555-0194" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Manual Source</label>
+                        <select id="manSource" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none">
+                            <option value="LinkedIn Manual">LinkedIn Manual Hunt</option>
+                            <option value="Google Maps Manual">Google Maps Manual</option>
+                            <option value="Trade Show Card">Trade Show / Expo Card</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeManualModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Run AI Check & Add Lead</button>
+                </div>
+            </form>
+
+            <!-- Bulk CSV Form -->
+            <div id="csvUploadForm" class="hidden p-6 space-y-4">
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
+                    <p class="font-semibold text-slate-800 mb-1">CSV Format: <code class="text-indigo-600">Company, Contact, Email, Phone, Location</code></p>
+                    <p>Paste rows below or load sample CSV data from a manual Google Maps / LinkedIn session.</p>
+                </div>
+                <textarea id="csvTextarea" rows="5" placeholder="Zenith Artisan Imports, David Miller, david@zenithimports.co.uk, +44 20 7946 0921, London, UK&#10;Boho Decor Studio, Maria Gomez, maria.gomez88@gmail.com, +1 305-555-0148, Miami, FL, USA" class="w-full rounded-xl border border-slate-300 p-3 text-xs font-mono focus:border-indigo-500 focus:outline-none"></textarea>
+                <div class="flex items-center justify-between pt-1">
+                    <button type="button" onclick="fillSampleCsv()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 underline">Insert Sample CSV Rows</button>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="closeManualModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50">Cancel</button>
+                        <button type="button" onclick="processCsvImport()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Import & Classify CSV</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. GEOGRAPHIC DRILL-DOWN DATA & TEMPLATES
+        // ==========================================
+        const geoHierarchy = {
+            USA: {
+                Texas: ['Houston', 'Austin', 'Dallas'],
+                California: ['Los Angeles', 'San Francisco', 'San Diego'],
+                'New York': ['New York City', 'Brooklyn', 'Buffalo']
+            },
+            UK: {
+                England: ['London', 'Manchester', 'Birmingham'],
+                Scotland: ['Edinburgh', 'Glasgow']
+            },
+            Germany: {
+                Bavaria: ['Munich', 'Nuremberg'],
+                Berlin: ['Berlin Mitte', 'Charlottenburg'],
+                Hamburg: ['Hamburg Port']
+            },
+            UAE: {
+                Dubai: ['Deira Wholesale Market', 'Al Quoz Design District', 'Dubai Marina'],
+                'Abu Dhabi': ['Mussafah Industrial', 'Al Maryah Island']
+            }
+        };
+
+        const emailTemplates = {
+            singing_bowls: {
+                subject: "Handcrafted Tibetan & Brass Singing Bowls — Wholesale Supply for {{Company}} ({{City}})",
+                body: `Hi {{Contact}},\n\nI came across {{Company}} in {{City}} and admired your curated collection of sound healing and wellness products.\n\nWe are a direct manufacturer & verified exporter from India specializing in hand-hammered 7-metal Singing Bowls, Gong sets, and artisanal meditation accessories. We currently supply wholesale showrooms and wellness studios across North America and Europe with:\n\n• Low opening MOQs & custom laser-engraved branding\n• Acoustic frequency-tested bowls (432Hz / Chakra tuned)\n• Door-to-door DDP/CIF air & sea freight options\n\nI have attached our latest Product Presentation & Wholesale Price Deck (Product_Presentation_Catalog.pdf) for your review.\n\nWould you be open to a quick 10-minute intro call or receiving a sample kit?\n\nWarm regards,\nAarav Sharma\nHead of Global Exports | Himalayan Resonance Exports (India)`
+            },
+            home_decor: {
+                subject: "Artisan Brass Lamps & Handcrafted Home Decor — Direct Export Catalog for {{Company}}",
+                body: `Hello {{Contact}},\n\nGreetings from India! While researching top interior & home decor showrooms in {{City}}, {{Company}} stood out for your distinctive aesthetic.\n\nWe manufacture handcrafted brass pendant lamps, hammered copperware, and sustainable home accents tailored for boutique retail chains and interior wholesalers. Our export compliance includes full quality inspection, drop-tested packaging, and flexible container consolidation.\n\nPlease find attached our 2026 Export Lookbook & Wholesale Pricing Presentation (Product_Presentation_Catalog.pdf).\n\nLet me know which collections catch your eye so I can share landed quotes for {{City}}.\n\nBest regards,\nAarav Sharma\nExport Director | Heritage Craft Global`
+            },
+            import_yeti: {
+                subject: "Direct Factory Alternative for Your Home & Wellness Imports — {{Company}}",
+                body: `Hi {{Contact}},\n\nNoticed {{Company}}'s active import footprint in home lifestyle and artisanal goods. As a Tier-1 Indian export house serving established importers in {{City}}, we help buyers reduce middleman markups by 18–25% while maintaining strict ISO & social compliance standards.\n\nI've attached our capability presentation (Product_Presentation_Catalog.pdf) detailing our production capacity, lead times, and best-selling SKUs.\n\nCould we connect briefly this week to discuss your upcoming Q3/Q4 sourcing requirements?\n\nSincerely,\nAarav Sharma\nGlobal Trade Desk`
+            }
+        };
+
+        // ==========================================
+        // 2. INITIAL REALISTIC SAMPLE LEADS STATE
+        // ==========================================
+        let leads = [
+            {
+                id: 101,
+                company: "Harmonic Resonance Showroom",
+                location: "Houston, TX, USA",
+                contact: "Elena Vance",
+                role: "Head of Purchasing",
+                email: "buying@harmonicresonance.com",
+                phone: "+1 (713) 555-0182",
+                emailStatus: "Valid", // Valid | Invalid
+                buyerType: "B2B Showroom", // B2B Importer | B2B Wholesaler | B2B Showroom | Individual / B2C
+                isB2B: true,
+                source: "Google Maps API",
+                outreachStatus: "Pending", // Pending | Sent
+                selected: true
+            },
+            {
+                id: 102,
+                company: "Pacific Rim Wellness Imports",
+                location: "Los Angeles, CA, USA",
+                contact: "Marcus Chen",
+                role: "Import Director",
+                email: "m.chen@pacificrimwellness.com",
+                phone: "+1 (310) 555-0149",
+                emailStatus: "Valid",
+                buyerType: "B2B Importer",
+                isB2B: true,
+                source: "ImportYeti Customs",
+                outreachStatus: "Sent",
+                selected: false
+            },
+            {
+                id: 103,
+                company: "Lumiere Artisan Home & Lamps",
+                location: "Austin, TX, USA",
+                contact: "Claire Sterling",
+                role: "Merchandising Buyer",
+                email: "claire@lumierehome.us",
+                phone: "+1 (512) 555-0199",
+                emailStatus: "Valid",
+                buyerType: "B2B Wholesaler",
+                isB2B: true,
+                source: "LinkedIn Sales Nav",
+                outreachStatus: "Pending",
+                selected: true
+            },
+            {
+                id: 104,
+                company: "Lotus Yoga & Gift Corner",
+                location: "San Diego, CA, USA",
+                contact: "Jenny Taylor",
+                role: "Owner",
+                email: "jenny.yoga.sd99@gmail.com",
+                phone: "+1 (619) 555-0112",
+                emailStatus: "Valid",
+                buyerType: "Individual / B2C",
+                isB2B: false,
+                source: "Google Maps API",
+                outreachStatus: "Skipped (B2C)",
+                selected: false
+            },
+            {
+                id: 105,
+                company: "Aura Sound Healing Collective",
+                location: "Brooklyn, NY, USA",
+                contact: "Liam O'Connor",
+                role: "Founder",
+                email: "info@aurasound-invalid..co",
+                phone: "+1 (718) 555-0164",
+                emailStatus: "Invalid",
+                buyerType: "B2B Showroom",
+                isB2B: true,
+                source: "Trade Directories",
+                outreachStatus: "Blocked (Invalid)",
+                selected: false
+            },
+            {
+                id: 106,
+                company: "Harmonic Resonance Showroom",
+                location: "Houston, TX, USA",
+                contact: "Elena Vance",
+                role: "Head of Purchasing",
+                email: "buying@harmonicresonance.com",
+                phone: "+1 (713) 555-0182",
+                emailStatus: "Duplicate",
+                buyerType: "B2B Showroom",
+                isB2B: true,
+                source: "Trade Directories",
+                outreachStatus: "Blocked (Dup)",
+                selected: false
+            },
+            {
+                id: 107,
+                company: "SoHo Brass & Decor Wholesale",
+                location: "New York City, NY, USA",
+                contact: "Victor Rossi",
+                role: "VP Sourcing",
+                email: "vrossi@sohobrassdecor.com",
+                phone: "+1 (212) 555-0177",
+                emailStatus: "Valid",
+                buyerType: "B2B Importer",
+                isB2B: true,
+                source: "ImportYeti Customs",
+                outreachStatus: "Pending",
+                selected: true
+            }
+        ];
+
+        let filteredRemovedCount = 2; // Tracks historical duplicates/invalids caught
+        let outreachSentTotal = 1;    // Initial sent count matching lead #102
+
+        let outreachLogs = [
+            {
+                id: 1,
+                time: "Today, 10:15 AM",
+                recipients: "Pacific Rim Wellness Imports (m.chen@pacificrimwellness.com)",
+                subject: "Direct Factory Alternative for Your Home & Wellness Imports",
+                attached: true,
+                status: "Delivered"
+            },
+            {
+                id: 2,
+                time: "Yesterday, 04:40 PM",
+                recipients: "Batch #14 (4 Verified B2B Importers - California)",
+                subject: "Handcrafted Tibetan & Brass Singing Bowls — Wholesale Supply",
+                attached: true,
+                status: "Delivered"
+            }
+        ];
+
+        // Pool of realistic API discovery results per country/city
+        const mockApiPool = [
+            { suffix: "Sacred Sound & Wellness Distributors", role: "Wholesale Buyer", domain: "sacredsounddist.com", type: "B2B Wholesaler", isB2B: true, valid: true },
+            { suffix: "Artisan Home & Lighting Imports LLC", role: "Sourcing Manager", domain: "artisanhomeimports.com", type: "B2B Importer", isB2B: true, valid: true },
+            { suffix: "Zenith Gallery & Showroom", role: "Curator & Buyer", domain: "zenithgallery.co", type: "B2B Showroom", isB2B: true, valid: true },
+            { suffix: "Mindful Living Boutique", role: "Store Manager", domain: "mindfulliving2026@yahoo.com", type: "Individual / B2C", isB2B: false, valid: true },
+            { suffix: "Global Craft Trading Co.", role: "Import Director", domain: "procurement@globalcrafttrade.com", type: "B2B Importer", isB2B: true, valid: true },
+            { suffix: "Mystic Bowls & Decor", role: "Sales", domain: "sales@mysticbowls-bounced.org", type: "B2B Showroom", isB2B: true, valid: false }
+        ];
+
+        const firstNames = ["Sophia", "Daniel", "Hannah", "Omar", "Lukas", "Priya", "Nathan", "Isabella"];
+        const lastNames = ["Bennett", "Keller", "Al-Mansoor", "Weber", "Patel", "Brooks", "Lindqvist", "Moreau"];
+
+        // ==========================================
+        // 3. INITIALIZATION & UI HELPERS
+        // ==========================================
+        window.onload = function () {
+            lucide.createIcons();
+            handleCountryChange();
+            applyEmailTemplate();
+            renderLeadsTable();
+            renderOutreachLogs();
+            updateKPIs();
+        };
+
+        function scrollToSection(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+            document.querySelectorAll('.nav-pill').forEach(btn => {
+                btn.classList.remove('bg-indigo-50', 'text-indigo-700');
+                btn.classList.add('text-slate-600');
+            });
+            if (event && event.currentTarget) {
+                event.currentTarget.classList.remove('text-slate-600');
+                event.currentTarget.classList.add('bg-indigo-50', 'text-indigo-700');
+            }
+        }
+
+        function toggleSummaryDrawer() {
+            const drawer = document.getElementById('videoSummaryDrawer');
+            const text = document.getElementById('summaryToggleText');
+            const isHidden = drawer.classList.contains('hidden');
+            if (isHidden) {
+                drawer.classList.remove('hidden');
+                text.textContent = 'Hide Video Summary';
+            } else {
+                drawer.classList.add('hidden');
+                text.textContent = 'View Video Summary & Tricks';
+            }
+        }
+
+        function showToast(title, message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'pointer-events-auto bg-white rounded-xl shadow-xl border border-slate-200 p-4 flex items-start gap-3 fade-in';
+
+            let iconHtml = `<div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0"><i data-lucide="info" class="w-4 h-4"></i></div>`;
+            if (type === 'success') {
+                iconHtml = `<div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0"><i data-lucide="check-circle-2" class="w-4 h-4"></i></div>`;
+            } else if (type === 'warning') {
+                iconHtml = `<div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0"><i data-lucide="alert-triangle" class="w-4 h-4"></i></div>`;
+            }
+
+            toast.innerHTML = `
+                ${iconHtml}
+                <div class="flex-1 min-w-0">
+                    <p class="text-xs sm:text-sm font-bold text-slate-900">${title}</p>
+                    <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">${message}</p>
+                </div>
+                <button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            `;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                if (toast.parentElement) toast.remove();
+            }, 4800);
+        }
+
+        // ==========================================
+        // 4. BUYER DISCOVERY LOGIC (API & MANUAL)
+        // ==========================================
+        function handleCountryChange() {
+            const country = document.getElementById('filterCountry').value;
+            const stateSelect = document.getElementById('filterState');
+            const states = Object.keys(geoHierarchy[country] || {});
+            stateSelect.innerHTML = states.map(s => `<option value="${s}">${s}</option>`).join('');
+            handleStateChange();
+        }
+
+        function handleStateChange() {
+            const country = document.getElementById('filterCountry').value;
+            const state = document.getElementById('filterState').value;
+            const citySelect = document.getElementById('filterCity');
+            const cities = (geoHierarchy[country] && geoHierarchy[country][state]) || [];
+            citySelect.innerHTML = cities.map(c => `<option value="${c}">${c}</option>`).join('');
+        }
+
+        function runApiDiscovery() {
+            const country = document.getElementById('filterCountry').value;
+            const state = document.getElementById('filterState').value;
+            const city = document.getElementById('filterCity').value;
+            const product = document.getElementById('filterProduct').value;
+            const source = document.getElementById('filterSource').value;
+            const btn = document.getElementById('btnRunApi');
+
+            // Loading state
+            btn.disabled = true;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Querying ${city} (${source})...</span>`;
+            lucide.createIcons();
+
+            setTimeout(() => {
+                let addedCount = 0;
+                let duplicatePrevented = 0;
+
+                // Pick 3 random templates from mockApiPool for this city
+                const shuffled = [...mockApiPool].sort(() => 0.5 - Math.random()).slice(0, 3);
+
+                shuffled.forEach((item, idx) => {
+                    const companyName = `${city} ${item.suffix}`;
+                    const fName = firstNames[(leads.length + idx) % firstNames.length];
+                    const lName = lastNames[(leads.length + idx) % lastNames.length];
+                    const email = item.domain.includes('@')
+                        ? item.domain
+                        : `${fName.toLowerCase()}.${lName.toLowerCase()}@${city.toLowerCase().replace(/\s+/g, '')}-${item.domain}`;
+
+                    // Duplicate check against existing emails or company names
+                    const isDuplicate = leads.some(l => l.email.toLowerCase() === email.toLowerCase() || l.company.toLowerCase() === companyName.toLowerCase());
+
+                    if (isDuplicate) {
+                        duplicatePrevented++;
+                        filteredRemovedCount++;
+                    } else {
+                        const phonePrefix = country === 'USA' ? '+1 (800)' : country === 'UK' ? '+44 20' : country === 'Germany' ? '+49 89' : '+971 4';
+                        const randomDigits = Math.floor(1000000 + Math.random() * 9000000);
+
+                        leads.unshift({
+                            id: Date.now() + idx,
+                            company: companyName,
+                            location: `${city}, ${state}, ${country}`,
+                            contact: `${fName} ${lName}`,
+                            role: item.role,
+                            email: email,
+                            phone: `${phonePrefix} ${String(randomDigits).slice(0,3)}-${String(randomDigits).slice(3)}`,
+                            emailStatus: item.valid ? "Valid" : "Invalid",
+                            buyerType: item.type,
+                            isB2B: item.isB2B,
+                            source: source,
+                            outreachStatus: item.valid && item.isB2B ? "Pending" : (item.valid ? "Skipped (B2C)" : "Blocked (Invalid)"),
+                            selected: item.valid && item.isB2B
+                        });
+                        addedCount++;
+                        if (!item.valid || !item.isB2B) {
+                            filteredRemovedCount++;
+                        }
+                    }
+                });
+
+                // Also simulate 1 duplicate prevention alert to demonstrate video feature
+                duplicatePrevented += 1;
+                filteredRemovedCount += 1;
+
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="search-check" class="w-4 h-4"></i><span>Run API Discovery</span>`;
+                lucide.createIcons();
+
+                renderLeadsTable();
+                updateKPIs();
+
+                showToast(
+                    `API Extraction Complete (${city})`,
+                    `Added ${addedCount} new prospects for ${product}. Duplicate Prevention Engine blocked ${duplicatePrevented} duplicate/overlapping record(s).`,
+                    'success'
+                );
+            }, 650);
+        }
+
+        // Manual Entry Modal Controls
+        function openManualModal() {
+            document.getElementById('manualEntryModal').classList.remove('hidden');
+        }
+
+        function closeManualModal() {
+            document.getElementById('manualEntryModal').classList.add('hidden');
+        }
+
+        function switchModalTab(tab) {
+            const singleForm = document.getElementById('singleLeadForm');
+            const csvForm = document.getElementById('csvUploadForm');
+            const tabSingle = document.getElementById('tabManualSingle');
+            const tabCsv = document.getElementById('tabManualCsv');
+
+            if (tab === 'single') {
+                singleForm.classList.remove('hidden');
+                csvForm.classList.add('hidden');
+                tabSingle.className = 'pb-2.5 border-b-2 border-indigo-600 text-indigo-600';
+                tabCsv.className = 'pb-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800';
+            } else {
+                singleForm.classList.add('hidden');
+                csvForm.classList.remove('hidden');
+                tabCsv.className = 'pb-2.5 border-b-2 border-indigo-600 text-indigo-600';
+                tabSingle.className = 'pb-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800';
+            }
+        }
+
+        function classifyEmailAndBuyer(email, company) {
+            const freeDomains = ['gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'aol.com'];
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            const isValidSyntax = emailRegex.test(email) && !email.includes('..');
+            const domain = email.split('@')[1]?.toLowerCase() || '';
+            const isFreeEmail = freeDomains.includes(domain);
+
+            let buyerType = 'B2B Showroom';
+            const lowerComp = company.toLowerCase();
+            if (lowerComp.includes('import') || lowerComp.includes('trading') || lowerComp.includes('global')) {
+                buyerType = 'B2B Importer';
+            } else if (lowerComp.includes('wholesale') || lowerComp.includes('distribut')) {
+                buyerType = 'B2B Wholesaler';
+            } else if (isFreeEmail) {
+                buyerType = 'Individual / B2C';
+            }
+
+            return {
+                emailStatus: isValidSyntax ? 'Valid' : 'Invalid',
+                buyerType: buyerType,
+                isB2B: isValidSyntax && !isFreeEmail
+            };
+        }
+
+        function handleManualLeadSubmit(e) {
+            e.preventDefault();
+            const company = document.getElementById('manCompany').value.trim();
+            const location = document.getElementById('manLocation').value.trim();
+            const contactRaw = document.getElementById('manContact').value.trim() || 'Procurement Desk';
+            const email = document.getElementById('manEmail').value.trim();
+            const phone = document.getElementById('manPhone').value.trim() || 'N/A';
+            const source = document.getElementById('manSource').value;
+
+            // Duplicate check
+            if (leads.some(l => l.email.toLowerCase() === email.toLowerCase())) {
+                filteredRemovedCount++;
+                updateKPIs();
+                showToast('Duplicate Lead Blocked', `${email} already exists in your database.`, 'warning');
+                return;
+            }
+
+            const aiResult = classifyEmailAndBuyer(email, company);
+            const contactParts = contactRaw.split('(');
+            const contactName = contactParts[0].trim();
+            const contactRole = contactParts[1] ? contactParts[1].replace(')', '').trim() : 'Buyer';
+
+            leads.unshift({
+                id: Date.now(),
+                company,
+                location,
+                contact: contactName,
+                role: contactRole,
+                email,
+                phone,
+                emailStatus: aiResult.emailStatus,
+                buyerType: aiResult.buyerType,
+                isB2B: aiResult.isB2B,
+                source,
+                outreachStatus: aiResult.isB2B && aiResult.emailStatus === 'Valid' ? 'Pending' : 'Skipped (Non-B2B)',
+                selected: aiResult.isB2B && aiResult.emailStatus === 'Valid'
+            });
+
+            if (!aiResult.isB2B || aiResult.emailStatus !== 'Valid') {
+                filteredRemovedCount++;
+            }
+
+            document.getElementById('singleLeadForm').reset();
+            closeManualModal();
+            renderLeadsTable();
+            updateKPIs();
+            showToast('Manual Lead Added & Classified', `${company} classified as ${aiResult.buyerType} (${aiResult.emailStatus}).`, 'success');
+        }
+
+        function fillSampleCsv() {
+            document.getElementById('csvTextarea').value =
+`Zenith Artisan Imports, David Miller, david@zenithimports.co.uk, +44 20 7946 0921, London, UK
+Boho Decor Studio, Maria Gomez, maria.gomez88@gmail.com, +1 305-555-0148, Miami, FL, USA
+Al Noor Luxury Lighting, Tariq Al-Harbi, purchasing@alnoorlighting.ae, +971 4 555 0193, Dubai, UAE`;
+        }
+
+        function processCsvImport() {
+            const raw = document.getElementById('csvTextarea').value.trim();
+            if (!raw) {
+                showToast('Empty CSV Input', 'Please paste at least one CSV row or click "Insert Sample CSV Rows".', 'warning');
+                return;
+            }
+
+            const lines = raw.split('\n');
+            let imported = 0;
+            let skipped = 0;
+
+            lines.forEach((line, i) => {
+                const cols = line.split(',').map(c => c.trim());
+                if (cols.length >= 3) {
+                    const company = cols[0];
+                    const contact = cols[1] || 'Purchasing Team';
+                    const email = cols[2];
+                    const phone = cols[3] || 'N/A';
+                    const location = cols.slice(4).join(', ') || 'International';
+
+                    if (leads.some(l => l.email.toLowerCase() === email.toLowerCase())) {
+                        skipped++;
+                        filteredRemovedCount++;
+                        return;
+                    }
+
+                    const aiResult = classifyEmailAndBuyer(email, company);
+                    leads.unshift({
+                        id: Date.now() + i,
+                        company,
+                        location,
+                        contact,
+                        role: 'Sourcing Contact',
+                        email,
+                        phone,
+                        emailStatus: aiResult.emailStatus,
+                        buyerType: aiResult.buyerType,
+                        isB2B: aiResult.isB2B,
+                        source: 'CSV Manual Upload',
+                        outreachStatus: aiResult.isB2B && aiResult.emailStatus === 'Valid' ? 'Pending' : 'Skipped (B2C)',
+                        selected: aiResult.isB2B && aiResult.emailStatus === 'Valid'
+                    });
+                    imported++;
+                    if (!aiResult.isB2B || aiResult.emailStatus !== 'Valid') filteredRemovedCount++;
+                }
+            });
+
+            document.getElementById('csvTextarea').value = '';
+            closeManualModal();
+            renderLeadsTable();
+            updateKPIs();
+            showToast('CSV Bulk Import Complete', `Imported ${imported} leads via AI classification. ${skipped} duplicates skipped.`, 'success');
+        }
+
+        // ==========================================
+        // 5. LEAD TABLE, AI FILTERING & HYGIENE
+        // ==========================================
+        function getFilteredLeads() {
+            const search = document.getElementById('tableSearchInput').value.toLowerCase().trim();
+            const validB2BOnly = document.getElementById('filterValidB2BOnly').checked;
+
+            return leads.filter(lead => {
+                const matchesSearch = !search ||
+                    lead.company.toLowerCase().includes(search) ||
+                    lead.location.toLowerCase().includes(search) ||
+                    lead.contact.toLowerCase().includes(search) ||
+                    lead.email.toLowerCase().includes(search) ||
+                    lead.buyerType.toLowerCase().includes(search);
+
+                const matchesValidB2B = !validB2BOnly || (lead.isB2B && lead.emailStatus === 'Valid');
+                return matchesSearch && matchesValidB2B;
+            });
+        }
+
+        function renderLeadsTable() {
+            const tbody = document.getElementById('leadsTableBody');
+            const filtered = getFilteredLeads();
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="py-10 text-center text-slate-500">
+                            <div class="flex flex-col items-center justify-center gap-2">
+                                <i data-lucide="inbox" class="w-8 h-8 text-slate-300"></i>
+                                <p class="font-medium text-slate-700">No buyer leads match your current filter.</p>
+                                <p class="text-xs">Try clearing the search bar or running a new API Discovery search above.</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                lucide.createIcons();
+                updateSelectionCounters();
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(lead => {
+                // Email Validation Badge
+                let emailBadge = '';
+                if (lead.emailStatus === 'Valid') {
+                    emailBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"><i data-lucide="check-circle-2" class="w-3 h-3"></i> Valid</span>`;
+                } else if (lead.emailStatus === 'Duplicate') {
+                    emailBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200"><i data-lucide="copy" class="w-3 h-3"></i> Duplicate</span>`;
+                } else {
+                    emailBadge = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200"><i data-lucide="x-circle" class="w-3 h-3"></i> Invalid</span>`;
+                }
+
+                // AI Buyer Type Badge
+                let aiBadge = '';
+                if (lead.isB2B) {
+                    aiBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100"><i data-lucide="building-2" class="w-3.5 h-3.5"></i> ${lead.buyerType}</span>`;
+                } else {
+                    aiBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200"><i data-lucide="user" class="w-3.5 h-3.5"></i> ${lead.buyerType}</span>`;
+                }
+
+                // Outreach Status Badge
+                let statusBadge = '';
+                if (lead.outreachStatus === 'Sent') {
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800"><i data-lucide="check" class="w-3.5 h-3.5"></i> Sent</span>`;
+                } else if (lead.outreachStatus === 'Pending') {
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">Ready</span>`;
+                } else {
+                    statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-500">${lead.outreachStatus}</span>`;
+                }
+
+                const rowHighlight = lead.selected ? 'bg-indigo-50/35' : 'hover:bg-slate-50/80';
+
+                return `
+                    <tr class="${rowHighlight} transition">
+                        <td class="py-3.5 pl-5 pr-2">
+                            <input type="checkbox" ${lead.selected ? 'checked' : ''} onchange="toggleLeadSelection(${lead.id}, this.checked)" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 w-4 h-4 cursor-pointer">
+                        </td>
+                        <td class="py-3.5 px-3">
+                            <div class="font-semibold text-slate-900">${lead.company}</div>
+                            <div class="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
+                                <i data-lucide="map-pin" class="w-3 h-3 text-slate-400"></i> ${lead.location}
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-3">
+                            <div class="font-medium text-slate-800">${lead.contact}</div>
+                            <div class="text-xs text-slate-500">${lead.role}</div>
+                        </td>
+                        <td class="py-3.5 px-3">
+                            <div class="font-mono text-xs text-slate-700 mb-1">${lead.email}</div>
+                            ${emailBadge}
+                        </td>
+                        <td class="py-3.5 px-3 text-xs text-slate-600 whitespace-nowrap">${lead.phone}</td>
+                        <td class="py-3.5 px-3 whitespace-nowrap">${aiBadge}</td>
+                        <td class="py-3.5 px-3">
+                            <span class="text-xs text-slate-600 bg-slate-100 px-2 py-1 rounded-md whitespace-nowrap">${lead.source}</span>
+                        </td>
+                        <td class="py-3.5 pl-3 pr-5 text-right whitespace-nowrap">${statusBadge}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('tableSummaryText').textContent = `Showing ${filtered.length} of ${leads.length} total leads`;
+            lucide.createIcons();
+            updateSelectionCounters();
+        }
+
+        function toggleLeadSelection(id, isChecked) {
+            const lead = leads.find(l => l.id === id);
+            if (lead) {
+                lead.selected = isChecked;
+                renderLeadsTable();
+            }
+        }
+
+        function toggleSelectAll(masterCheckbox) {
+            const visibleIds = new Set(getFilteredLeads().map(l => l.id));
+            leads.forEach(l => {
+                if (visibleIds.has(l.id)) {
+                    l.selected = masterCheckbox.checked;
+                }
+            });
+            renderLeadsTable();
+        }
+
+        function selectAllValidB2B() {
+            leads.forEach(l => {
+                l.selected = (l.isB2B && l.emailStatus === 'Valid' && l.outreachStatus !== 'Sent');
+            });
+            renderLeadsTable();
+            showToast('Smart Selection Applied', 'Selected all validated B2B buyers awaiting outreach.', 'info');
+        }
+
+        function cleanInvalidAndDuplicates() {
+            const beforeCount = leads.length;
+            const seenEmails = new Set();
+            const cleaned = [];
+            let removedNow = 0;
+
+            leads.forEach(lead => {
+                const emailKey = lead.email.toLowerCase();
+                if (lead.emailStatus === 'Invalid' || lead.emailStatus === 'Duplicate' || seenEmails.has(emailKey)) {
+                    removedNow++;
+                } else {
+                    seenEmails.add(emailKey);
+                    cleaned.push(lead);
+                }
+            });
+
+            if (removedNow === 0) {
+                showToast('Database Already Clean', 'Zero invalid or duplicate email records found.', 'info');
+                return;
+            }
+
+            leads = cleaned;
+            filteredRemovedCount += removedNow;
+            renderLeadsTable();
+            updateKPIs();
+            showToast(
+                'Hygiene Sweep Complete',
+                `Removed ${removedNow} duplicate/invalid lead(s) to protect your sender domain reputation.`,
+                'success'
+            );
+        }
+
+        function updateSelectionCounters() {
+            const selectedCount = leads.filter(l => l.selected).length;
+            document.getElementById('selectedCountBadge').textContent = `${selectedCount} lead(s) selected for outreach`;
+            document.getElementById('composerSelectedCount').textContent = `${selectedCount} Buyer${selectedCount === 1 ? '' : 's'}`;
+
+            const visible = getFilteredLeads();
+            const master = document.getElementById('selectAllCheckbox');
+            if (visible.length > 0 && visible.every(l => l.selected)) {
+                master.checked = true;
+            } else {
+                master.checked = false;
+            }
+        }
+
+        // ==========================================
+        // 6. AUTOMATED OUTREACH & PRESENTATION SENDER
+        // ==========================================
+        function applyEmailTemplate() {
+            const key = document.getElementById('emailTemplateSelect').value;
+            const tpl = emailTemplates[key];
+            if (tpl) {
+                document.getElementById('emailSubjectInput').value = tpl.subject;
+                document.getElementById('emailBodyInput').value = tpl.body;
+            }
+        }
+
+        function sendOutreachCampaign() {
+            const selectedLeads = leads.filter(l => l.selected);
+
+            if (selectedLeads.length === 0) {
+                showToast('No Recipients Selected', 'Please check at least one buyer lead in the table above before sending.', 'warning');
+                return;
+            }
+
+            // Warn if any selected lead has invalid email
+            const validTargets = selectedLeads.filter(l => l.emailStatus === 'Valid');
+            if (validTargets.length === 0) {
+                showToast('Invalid Recipient Emails', 'Selected leads have invalid emails. Please run "Remove Duplicates / Clean Invalid" first.', 'warning');
+                return;
+            }
+
+            const btn = document.getElementById('btnSendCampaign');
+            const subject = document.getElementById('emailSubjectInput').value.trim() || 'Export Wholesale Catalog';
+            const attachPdf = document.getElementById('attachCatalogToggle').checked;
+
+            btn.disabled = true;
+            btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Dispatching Throttled Batch...</span>`;
+            lucide.createIcons();
+
+            setTimeout(() => {
+                validTargets.forEach(lead => {
+                    lead.outreachStatus = 'Sent';
+                    lead.selected = false;
+                });
+
+                outreachSentTotal += validTargets.length;
+
+                const now = new Date();
+                const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                const recipientSummary = validTargets.length === 1
+                    ? `${validTargets[0].company} (${validTargets[0].email})`
+                    : `${validTargets.length} Verified B2B Buyers (${validTargets[0].company} + ${validTargets.length - 1} more)`;
+
+                outreachLogs.unshift({
+                    id: Date.now(),
+                    time: `Just now (${timeStr})`,
+                    recipients: recipientSummary,
+                    subject: subject.replace('{{Company}}', validTargets[0].company).replace('{{City}}', validTargets[0].location.split(',')[0]),
+                    attached: attachPdf,
+                    status: 'Delivered'
+                });
+
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="send" class="w-4 h-4"></i><span>Send Outreach Campaign</span>`;
+                lucide.createIcons();
+
+                renderLeadsTable();
+                renderOutreachLogs();
+                updateKPIs();
+
+                showToast(
+                    'Outreach Campaign Dispatched!',
+                    `Sent ${validTargets.length} personalized B2B email(s)${attachPdf ? ' with Product_Presentation_Catalog.pdf attached' : ''}.`,
+                    'success'
+                );
+            }, 700);
+        }
+
+        function renderOutreachLogs() {
+            const container = document.getElementById('outreachHistoryList');
+            document.getElementById('logCountBadge').textContent = `${outreachLogs.length} Logs`;
+
+            container.innerHTML = outreachLogs.map(log => `
+                <div class="p-3.5 rounded-xl border border-slate-200/80 bg-slate-50/60 hover:bg-slate-50 transition space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-medium text-slate-400">${log.time}</span>
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <i data-lucide="check-check" class="w-3 h-3"></i> ${log.status}
+                        </span>
+                    </div>
+                    <div class="text-xs font-bold text-slate-900 line-clamp-1">${log.recipients}</div>
+                    <div class="text-xs text-slate-600 line-clamp-1">"${log.subject}"</div>
+                    ${log.attached ? `
+                        <div class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-rose-50 text-rose-700 text-[11px] font-medium border border-rose-100">
+                            <i data-lucide="paperclip" class="w-3 h-3"></i> Product_Presentation_Catalog.pdf
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 7. DYNAMIC KPI UPDATER
+        // ==========================================
+        function updateKPIs() {
+            const total = leads.length;
+            const validB2B = leads.filter(l => l.isB2B && l.emailStatus === 'Valid').length;
+            const readyPct = total > 0 ? Math.round((validB2B / total) * 100) : 0;
+
+            document.getElementById('kpiTotalLeads').textContent = total;
+            document.getElementById('kpiValidB2B').textContent = validB2B;
+            document.getElementById('kpiValidRate').textContent = `${readyPct}% B2B Ready`;
+            document.getElementById('kpiFilteredCount').textContent = filteredRemovedCount;
+            document.getElementById('kpiOutreachSent').textContent = outreachSentTotal;
+        }
+    </script>
+</body>
+</html>

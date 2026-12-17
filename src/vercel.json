@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/export_buyer_discovery_outreach_dashboard.html"
+    }
+  ]
+}
